@@ -7,7 +7,17 @@ Track your VATSIM UK training sessions, mentor feedback and waiting list positio
 | **Android** app and home screen widgets | `UKWaitingLists.apk` | Android 8.0 or later |
 | **Windows** desktop widget | `WaitingListWidget-win-x64.zip` | Windows 10 (1809+) or 11, 64-bit |
 
-## New in v1.5.0
+## New in v1.6.0
+
+- **Formatted report notes** on Android: mentor and exam report notes and comments now keep their formatting.
+  - vatsim.uk's note colours: **Improvement** green, **Regression** red, **Homework** purple, with lighter shades in
+    dark mode
+  - Bold, italic, underline, strikethrough, superscript and subscript, and tappable links
+  - Headings, alignment, bullet and numbered lists, quotes, code blocks and tables
+
+The Windows widget is unchanged from v1.5.0.
+
+## From v1.5.0
 
 - **Practical exam history** on Android: the Sessions page's Past tab lists your practical exams with their result
   (Passed, Partial Pass, Failed…) and date.
