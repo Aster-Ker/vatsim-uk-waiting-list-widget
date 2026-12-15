@@ -168,7 +168,7 @@ private fun ExamReportView(report: ExamReport) {
         Spacer(Modifier.height(20.dp))
         SectionLabel("Examiner's comments")
         PanelCard {
-            Text(comments, color = c.foreground, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(16.dp))
+            RichTextView(comments, color = c.foreground, modifier = Modifier.padding(16.dp))
         }
     }
 
@@ -186,7 +186,7 @@ private fun ExamReportView(report: ExamReport) {
                     }
                     grade.notes?.let {
                         Spacer(Modifier.height(8.dp))
-                        Text(it, color = c.muted, fontSize = 13.5.sp, lineHeight = 19.sp)
+                        RichTextView(it, color = c.muted, fontSize = 13.5.sp)
                     }
                 }
             }
@@ -270,7 +270,7 @@ private fun MentorReportView(report: MentorReport) {
         Spacer(Modifier.height(20.dp))
         SectionLabel("Additional comments")
         PanelCard {
-            Text(comments, color = c.foreground, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(16.dp))
+            RichTextView(comments, color = c.foreground, modifier = Modifier.padding(16.dp))
         }
     }
 }
@@ -305,7 +305,7 @@ private fun CriterionRow(criterion: Criterion) {
         }
         criterion.notes?.let {
             Spacer(Modifier.height(8.dp))
-            Text(it, color = c.muted, fontSize = 13.5.sp, lineHeight = 19.sp)
+            RichTextView(it, color = c.muted, fontSize = 13.5.sp)
         }
     }
 }

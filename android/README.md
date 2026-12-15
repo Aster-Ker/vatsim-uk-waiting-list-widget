@@ -47,6 +47,8 @@ The app has three pages. Swipe left or right to move between them, or tap the ba
     and each criterion's grade (Fully Competent to Fail) with notes
   - Mentor reports open in the app's own layout: the session summary, each criterion's score with a
     progress bar and change since last time, your mentor's notes and additional comments
+  - Notes and comments keep their formatting: bold, italic, links, headings, lists, quotes, code blocks,
+    tables, and vatsim.uk's note colours (Improvement green, Regression red, Homework purple)
 - Four home screen widgets, all resizable:
   - **Next session**: your next booking with a countdown, from 2×1 to a 2×2 card
   - **Best position**: 1×1 shows just the number, 2×1 adds the list name, 2×2 is a card

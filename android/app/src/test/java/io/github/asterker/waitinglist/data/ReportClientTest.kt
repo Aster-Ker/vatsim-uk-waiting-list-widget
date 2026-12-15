@@ -104,7 +104,7 @@ class ReportClientTest {
         assertEquals("Good", taxi.score)
         assertEquals(4, taxi.level)
         assertEquals(1, taxi.delta)
-        assertEquals("Clear and concise.\nWatch hold short points.", taxi.notes)
+        assertEquals("Clear and concise.\nWatch hold short points.", taxi.notes?.plain)
         assertEquals("Developing", pushback.score)
         assertNull(pushback.delta)
         assertNull(pushback.notes)
@@ -119,7 +119,7 @@ class ReportClientTest {
     @Test
     fun readsComments() {
         val report = ReportClient.parse(html, "https://www.vatsim.uk/training/mentoring/report/1")
-        assertEquals("Great session overall.\nWork on phraseology.\nSee you next week.", report.comments)
+        assertEquals("Great session overall.\nWork on phraseology.\nSee you next week.", report.comments?.plain)
     }
 
     private val examHtml = """
@@ -154,10 +154,10 @@ class ReportClientTest {
         assertEquals("S1", report.qualification)
         assertEquals(listOf("Primary" to "Jo Examiner"), report.examiners)
         assertEquals("Passed", report.result)
-        assertEquals("Solid exam.\nWell done!", report.comments)
+        assertEquals("Solid exam.\nWell done!", report.comments?.plain)
         assertEquals(listOf("Runway management", "Phraseology"), report.grades.map { it.criterion })
         assertEquals(listOf("Fully Competent", "Mostly Competent"), report.grades.map { it.grade })
-        assertEquals("Good spacing.", report.grades[0].notes)
+        assertEquals("Good spacing.", report.grades[0].notes?.plain)
         assertNull(report.grades[1].notes)
     }
 

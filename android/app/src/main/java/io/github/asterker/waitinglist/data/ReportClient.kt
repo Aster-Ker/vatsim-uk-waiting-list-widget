@@ -3,10 +3,6 @@ package io.github.asterker.waitinglist.data
 import android.content.Context
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
-import org.jsoup.nodes.Node
-import org.jsoup.nodes.TextNode
-import org.jsoup.select.NodeTraversor
-import org.jsoup.select.NodeVisitor
 
 // Reports from vatsim.uk's Training section, read into plain data so the app can show them natively.
 sealed interface Report
@@ -18,7 +14,7 @@ data class MentorReport(
     val student: String?,
     val notices: List<ReportNotice>,
     val categories: List<ReportCategory>,
-    val comments: String?,
+    val comments: RichText?,
 ) : Report {
     val isEmpty: Boolean get() = position == null && mentor == null && categories.isEmpty() && comments == null
 }
@@ -31,14 +27,14 @@ data class ExamReport(
     // Primary, secondary and trainee examiners that are set, as (role, name).
     val examiners: List<Pair<String, String>>,
     val result: String?,
-    val comments: String?,
+    val comments: RichText?,
     val grades: List<ExamGrade>,
 ) : Report {
     val isEmpty: Boolean get() = exam == null && position == null && result == null && grades.isEmpty()
 }
 
 // One criterion: Fully Competent, Mostly Competent, Partly Competent, Not Assessed or Fail.
-data class ExamGrade(val criterion: String, val grade: String?, val notes: String?)
+data class ExamGrade(val criterion: String, val grade: String?, val notes: RichText?)
 
 data class ReportNotice(val heading: String, val description: String?)
 
@@ -51,7 +47,7 @@ data class Criterion(
     val delta: Int?,
     val previous: String?,
     val best: String?,
-    val notes: String?,
+    val notes: RichText?,
 ) {
     // Covered = 2 up to Test Standard = 5, as on vatsim.uk; anything else isn't scored.
     val level: Int? get() = scoreLevel(score)
@@ -123,7 +119,7 @@ object ReportClient {
             .map { category -> ReportCategory(heading(category), criteria(category)) }
             .filter { it.name.isNotEmpty() }
 
-        val comments = section("Additional Comments")?.selectFirst(".fi-in-entry-content")?.let(::richText)
+        val comments = section("Additional Comments")?.selectFirst(".fi-in-entry-content")?.let(RichTextParser::parse)
 
         return MentorReport(
             position = positionEntry?.let(::value)?.ifEmpty { null },
@@ -132,7 +128,7 @@ object ReportClient {
             student = summaryEntries["Student"]?.let(::value)?.ifEmpty { null },
             notices = notices,
             categories = categories,
-            comments = comments?.ifEmpty { null },
+            comments = comments,
         )
     }
 
@@ -159,7 +155,7 @@ object ReportClient {
             ExamGrade(
                 criterion = criterion,
                 grade = itemEntries.firstOrNull { label(it) == "Result" }?.let(::value)?.ifEmpty { null },
-                notes = itemEntries.firstOrNull { label(it) == "Notes" }?.selectFirst(".fi-in-entry-content")?.let(::richText)?.ifEmpty { null },
+                notes = itemEntries.firstOrNull { label(it) == "Notes" }?.selectFirst(".fi-in-entry-content")?.let(RichTextParser::parse),
             )
         }
 
@@ -170,7 +166,7 @@ object ReportClient {
             qualification = student["Qualification"]?.let(::value)?.ifEmpty { null },
             examiners = examiners,
             result = result["Result"]?.let(::value)?.ifEmpty { null },
-            comments = result["Additional Comments"]?.selectFirst(".fi-in-entry-content")?.let(::richText)?.ifEmpty { null },
+            comments = result["Additional Comments"]?.selectFirst(".fi-in-entry-content")?.let(RichTextParser::parse),
             grades = grades,
         )
     }
@@ -194,7 +190,7 @@ object ReportClient {
             fun byLabel(prefix: String) = entries.firstOrNull { label(it).startsWith(prefix, ignoreCase = true) }
 
             val name = (byLabel("Field name") ?: entries.firstOrNull())?.let(::value)?.ifEmpty { null } ?: return@mapNotNull null
-            val notes = byLabel("Notes")?.selectFirst(".fi-in-entry-content")?.let(::richText)?.ifEmpty { null }
+            val notes = byLabel("Notes")?.selectFirst(".fi-in-entry-content")?.let(RichTextParser::parse)
 
             val progress = byLabel("Field progress")
             if (progress != null) {
@@ -226,30 +222,5 @@ object ReportClient {
         val column = entry.selectFirst(".fi-in-entry-content-col")?.clone() ?: return ""
         column.select(".fi-in-entry-content-ctn").remove()
         return column.text().trim()
-    }
-
-    // Text with line breaks kept for <br>, paragraphs and list items.
-    fun richText(element: Element): String {
-        val out = StringBuilder()
-        val blocks = setOf("p", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "blockquote")
-        NodeTraversor.traverse(object : NodeVisitor {
-            override fun head(node: Node, depth: Int) {
-                when {
-                    node is TextNode -> out.append(node.text())
-                    node is Element && node.normalName() == "br" -> out.append('\n')
-                    node is Element && node.normalName() == "li" -> out.append("\n• ")
-                    // A block starts on its own line.
-                    node is Element && node.normalName() in blocks && out.isNotEmpty() && out.last() != '\n' -> out.append('\n')
-                }
-            }
-
-            override fun tail(node: Node, depth: Int) {
-                if (node is Element && node.normalName() in blocks) out.append('\n')
-            }
-        }, element)
-        return out.toString()
-            .lines().joinToString("\n") { it.trim() }
-            .replace(Regex("\n{3,}"), "\n\n")
-            .trim()
     }
 }
